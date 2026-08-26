@@ -15,7 +15,7 @@ h1{font-size:22px;margin:8px 0 3px}.small{color:var(--sub);font-size:13px}.card{
 .badge{display:inline-block;font-size:12px;background:#eef2ff;padding:5px 9px;border-radius:999px;margin-right:5px}.choices{display:grid;gap:10px}
 .choice{width:100%;text-align:left;min-height:54px;border:1px solid var(--line);border-radius:14px;background:#fff;padding:13px;font-size:16px}
 .choice.correct{border-color:#86efac;background:#f0fdf4}.choice.wrong{border-color:#fca5a5;background:#fef2f2}.choice:disabled{color:inherit;opacity:1}
-.feedback{min-height:25px;margin:12px 0 4px;font-weight:700}.remember{display:flex;align-items:center;gap:9px;margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+.feedback{min-height:25px;margin:12px 0 4px;font-weight:700}.example{display:none;margin-top:12px;padding:12px 14px;border-radius:14px;background:#f9fafb;line-height:1.55}.example.show{display:block}.example .en{font-weight:700}.review{margin-top:18px;text-align:left}.review-item{padding:12px 0;border-top:1px solid var(--line)}.review-item:first-child{border-top:0}.review-q{font-weight:800;font-size:17px}.review-a{font-size:14px;color:var(--sub);margin-top:3px}.review-ok{font-size:13px;font-weight:700;margin-top:4px}.remember{display:flex;align-items:center;gap:9px;margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
 .remember input{width:22px;height:22px}.progress{height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin-top:10px}.bar{height:100%;background:#111827;width:0}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.hidden{display:none}.result{text-align:center}.score{font-size:54px;font-weight:900;margin:12px 0}.stats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.stat{background:#f9fafb;border-radius:12px;padding:9px 12px}
 </style>
@@ -47,73 +47,76 @@ h1{font-size:22px;margin:8px 0 3px}.small{color:var(--sub);font-size:13px}.card{
     <div style="margin-top:14px"><span id="typeBadge" class="badge"></span><span id="levelBadge" class="badge"></span></div>
     <div id="question" class="word"></div>
     <div id="choices" class="choices"></div>
-    <div id="feedback" class="feedback"></div>
+    <div id="feedback" class="feedback"></div><div id="example" class="example"><div class="small">例文</div><div id="exampleEn" class="en"></div><div id="exampleJa" class="small" style="margin-top:4px"></div></div>
     <label class="remember"><input id="learnedCheck" type="checkbox" onchange="toggleLearned()"> <span>この単語・熟語は覚えた</span></label>
     <div class="actions"><button class="btn" onclick="quitQuiz()">終了</button><button id="nextBtn" class="btn primary" onclick="nextQuestion()" disabled>次の問題</button></div>
   </div>
 
   <div id="result" class="card result hidden">
     <div class="small">今回の結果</div><div id="score" class="score">0/10</div><div id="message"></div>
-    <div class="stats" style="margin-top:14px"><div class="stat">正解率 <b id="rate">0%</b></div><div class="stat">覚えた <b id="learnedCount">0</b></div></div>
-    <button class="btn primary" style="margin-top:18px" onclick="backToSetup()">もう10問やる</button>
+    <div class="stats" style="margin-top:14px"><div class="stat">正解率 <b id="rate">0%</b></div><div class="stat">覚えた <b id="learnedCount">0</b></div></div><div class="review"><div class="small" style="margin-bottom:6px">今回出た単語・熟語</div><div id="reviewList"></div></div>
+    <div style="display:grid;gap:10px;margin-top:18px">
+      <button id="retryWrongBtn" class="btn" onclick="retryWrong()">間違えた問題だけ復習</button>
+      <button class="btn primary" onclick="backToSetup()">もう10問やる</button>
+    </div>
   </div>
 </div>
 <script>
 const items = [
-{id:"w01",q:"available",a:"利用できる、空いている",type:"word",level:"600"},
-{id:"w02",q:"confirm",a:"確認する",type:"word",level:"600"},
-{id:"w03",q:"purchase",a:"購入する、購入",type:"word",level:"600"},
-{id:"w04",q:"require",a:"必要とする",type:"word",level:"600"},
-{id:"w05",q:"schedule",a:"予定、予定を組む",type:"word",level:"600"},
-{id:"w06",q:"customer",a:"顧客",type:"word",level:"600"},
-{id:"w07",q:"employee",a:"従業員",type:"word",level:"600"},
-{id:"w08",q:"equipment",a:"設備、機器",type:"word",level:"600"},
-{id:"w09",q:"increase",a:"増加する、増加",type:"word",level:"600"},
-{id:"w10",q:"provide",a:"提供する",type:"word",level:"600"},
-{id:"w11",q:"attend",a:"出席する",type:"word",level:"600"},
-{id:"w12",q:"delay",a:"遅らせる、遅延",type:"word",level:"600"},
-{id:"w13",q:"department",a:"部署、部門",type:"word",level:"600"},
-{id:"w14",q:"invoice",a:"請求書",type:"word",level:"730"},
-{id:"w15",q:"applicant",a:"応募者",type:"word",level:"730"},
-{id:"w16",q:"approve",a:"承認する",type:"word",level:"730"},
-{id:"w17",q:"arrangement",a:"手配、取り決め",type:"word",level:"730"},
-{id:"w18",q:"deadline",a:"締め切り",type:"word",level:"730"},
-{id:"w19",q:"efficient",a:"効率的な",type:"word",level:"730"},
-{id:"w20",q:"estimate",a:"見積もる、見積もり",type:"word",level:"730"},
-{id:"w21",q:"facility",a:"施設、設備",type:"word",level:"730"},
-{id:"w22",q:"implement",a:"実施する",type:"word",level:"730"},
-{id:"w23",q:"negotiate",a:"交渉する",type:"word",level:"730"},
-{id:"w24",q:"notify",a:"知らせる",type:"word",level:"730"},
-{id:"w25",q:"postpone",a:"延期する",type:"word",level:"730"},
-{id:"w26",q:"proposal",a:"提案、提案書",type:"word",level:"730"},
-{id:"w27",q:"reimburse",a:"払い戻す、返済する",type:"word",level:"860"},
-{id:"w28",q:"mandatory",a:"義務的な、必須の",type:"word",level:"860"},
-{id:"w29",q:"eligible",a:"資格がある",type:"word",level:"860"},
-{id:"w30",q:"substantial",a:"かなりの、相当な",type:"word",level:"860"},
-{id:"p01",q:"according to",a:"〜によると、〜に従って",type:"phrase",level:"600"},
-{id:"p02",q:"as soon as possible",a:"できるだけ早く",type:"phrase",level:"600"},
-{id:"p03",q:"be responsible for",a:"〜を担当している、責任がある",type:"phrase",level:"600"},
-{id:"p04",q:"in advance",a:"前もって",type:"phrase",level:"600"},
-{id:"p05",q:"on time",a:"時間どおりに",type:"phrase",level:"600"},
-{id:"p06",q:"due to",a:"〜が原因で",type:"phrase",level:"600"},
-{id:"p07",q:"fill out",a:"（書類などに）記入する",type:"phrase",level:"600"},
-{id:"p08",q:"look forward to",a:"〜を楽しみに待つ",type:"phrase",level:"600"},
-{id:"p09",q:"take place",a:"開催される、起こる",type:"phrase",level:"600"},
-{id:"p10",q:"in charge of",a:"〜を担当して",type:"phrase",level:"730"},
-{id:"p11",q:"comply with",a:"〜に従う、順守する",type:"phrase",level:"730"},
-{id:"p12",q:"in response to",a:"〜に応じて、〜への返答として",type:"phrase",level:"730"},
-{id:"p13",q:"no later than",a:"遅くとも〜までに",type:"phrase",level:"730"},
-{id:"p14",q:"on behalf of",a:"〜を代表して、〜に代わって",type:"phrase",level:"730"},
-{id:"p15",q:"prior to",a:"〜より前に",type:"phrase",level:"730"},
-{id:"p16",q:"regardless of",a:"〜にかかわらず",type:"phrase",level:"860"},
-{id:"p17",q:"with regard to",a:"〜に関して",type:"phrase",level:"860"},
-{id:"p18",q:"be eligible for",a:"〜の資格がある",type:"phrase",level:"860"},
-{id:"p19",q:"at your convenience",a:"都合のよいときに",type:"phrase",level:"730"},
-{id:"p20",q:"free of charge",a:"無料で",type:"phrase",level:"600"}
+{id:"w01",q:"available",a:"利用できる、空いている",type:"word",level:"600,e:"The meeting room is available this afternoon.",ej:"会議室は今日の午後空いています。"},
+{id:"w02",q:"confirm",a:"確認する",type:"word",level:"600,e:"Please confirm your reservation by Friday.",ej:"金曜日までに予約を確認してください。"},
+{id:"w03",q:"purchase",a:"購入する、購入",type:"word",level:"600,e:"You can purchase tickets online.",ej:"チケットはオンラインで購入できます。"},
+{id:"w04",q:"require",a:"必要とする",type:"word",level:"600,e:"This position requires three years of experience.",ej:"この職種には3年の経験が必要です。"},
+{id:"w05",q:"schedule",a:"予定、予定を組む",type:"word",level:"600,e:"We scheduled the interview for Monday.",ej:"面接を月曜日に予定しました。"},
+{id:"w06",q:"customer",a:"顧客",type:"word",level:"600,e:"Our staff will assist every customer.",ej:"当社のスタッフがすべてのお客様をサポートします。"},
+{id:"w07",q:"employee",a:"従業員",type:"word",level:"600,e:"All employees must attend the training.",ej:"全従業員は研修に参加しなければなりません。"},
+{id:"w08",q:"equipment",a:"設備、機器",type:"word",level:"600,e:"The new equipment will arrive tomorrow.",ej:"新しい機器は明日届きます。"},
+{id:"w09",q:"increase",a:"増加する、増加",type:"word",level:"600,e:"Sales increased by ten percent this year.",ej:"今年、売上は10％増加しました。"},
+{id:"w10",q:"provide",a:"提供する",type:"word",level:"600,e:"The hotel provides free breakfast.",ej:"そのホテルは無料の朝食を提供しています。"},
+{id:"w11",q:"attend",a:"出席する",type:"word",level:"600,e:"She will attend the conference next week.",ej:"彼女は来週その会議に出席します。"},
+{id:"w12",q:"delay",a:"遅らせる、遅延",type:"word",level:"600,e:"Heavy rain delayed the flight.",ej:"大雨でフライトが遅れました。"},
+{id:"w13",q:"department",a:"部署、部門",type:"word",level:"600,e:"Please contact the sales department.",ej:"営業部に連絡してください。"},
+{id:"w14",q:"invoice",a:"請求書",type:"word",level:"730,e:"We sent the invoice by email.",ej:"請求書をメールで送りました。"},
+{id:"w15",q:"applicant",a:"応募者",type:"word",level:"730,e:"Each applicant must submit a resume.",ej:"各応募者は履歴書を提出する必要があります。"},
+{id:"w16",q:"approve",a:"承認する",type:"word",level:"730,e:"The manager approved the budget.",ej:"部長は予算を承認しました。"},
+{id:"w17",q:"arrangement",a:"手配、取り決め",type:"word",level:"730,e:"We made travel arrangements for the guests.",ej:"来客のために旅行の手配をしました。"},
+{id:"w18",q:"deadline",a:"締め切り",type:"word",level:"730,e:"The deadline for applications is June 30.",ej:"応募の締め切りは6月30日です。"},
+{id:"w19",q:"efficient",a:"効率的な",type:"word",level:"730,e:"The new system is more efficient.",ej:"新しいシステムはより効率的です。"},
+{id:"w20",q:"estimate",a:"見積もる、見積もり",type:"word",level:"730,e:"We estimate the project will take two weeks.",ej:"そのプロジェクトには2週間かかると見積もっています。"},
+{id:"w21",q:"facility",a:"施設、設備",type:"word",level:"730,e:"The company opened a new production facility.",ej:"その会社は新しい生産施設を開設しました。"},
+{id:"w22",q:"implement",a:"実施する",type:"word",level:"730,e:"We will implement the new policy next month.",ej:"来月、新しい方針を実施します。"},
+{id:"w23",q:"negotiate",a:"交渉する",type:"word",level:"730,e:"They negotiated a new contract.",ej:"彼らは新しい契約について交渉しました。"},
+{id:"w24",q:"notify",a:"知らせる",type:"word",level:"730,e:"We will notify you of any changes.",ej:"変更があればお知らせします。"},
+{id:"w25",q:"postpone",a:"延期する",type:"word",level:"730,e:"The meeting was postponed until Friday.",ej:"会議は金曜日まで延期されました。"},
+{id:"w26",q:"proposal",a:"提案、提案書",type:"word",level:"730,e:"Please review the attached proposal.",ej:"添付の提案書をご確認ください。"},
+{id:"w27",q:"reimburse",a:"払い戻す、返済する",type:"word",level:"860,e:"The company will reimburse travel expenses.",ej:"会社が出張費を払い戻します。"},
+{id:"w28",q:"mandatory",a:"義務的な、必須の",type:"word",level:"860,e:"Attendance at the seminar is mandatory.",ej:"そのセミナーへの参加は必須です。"},
+{id:"w29",q:"eligible",a:"資格がある",type:"word",level:"860,e:"Full-time employees are eligible for this benefit.",ej:"正社員はこの福利厚生を受ける資格があります。"},
+{id:"w30",q:"substantial",a:"かなりの、相当な",type:"word",level:"860,e:"The company made a substantial investment.",ej:"その会社はかなりの投資を行いました。"},
+{id:"p01",q:"according to",a:"〜によると、〜に従って",type:"phrase",level:"600,e:"According to the report, sales are rising.",ej:"報告書によると、売上は伸びています。"},
+{id:"p02",q:"as soon as possible",a:"できるだけ早く",type:"phrase",level:"600,e:"Please reply as soon as possible.",ej:"できるだけ早く返信してください。"},
+{id:"p03",q:"be responsible for",a:"〜を担当している、責任がある",type:"phrase",level:"600,e:"She is responsible for customer support.",ej:"彼女は顧客対応を担当しています。"},
+{id:"p04",q:"in advance",a:"前もって",type:"phrase",level:"600,e:"Please book your seat in advance.",ej:"事前に座席を予約してください。"},
+{id:"p05",q:"on time",a:"時間どおりに",type:"phrase",level:"600,e:"The train arrived on time.",ej:"電車は時間どおりに到着しました。"},
+{id:"p06",q:"due to",a:"〜が原因で",type:"phrase",level:"600,e:"The event was canceled due to bad weather.",ej:"悪天候のためイベントは中止されました。"},
+{id:"p07",q:"fill out",a:"（書類などに）記入する",type:"phrase",level:"600,e:"Please fill out this form.",ej:"この用紙に記入してください。"},
+{id:"p08",q:"look forward to",a:"〜を楽しみに待つ",type:"phrase",level:"600,e:"We look forward to meeting you.",ej:"お会いできるのを楽しみにしています。"},
+{id:"p09",q:"take place",a:"開催される、起こる",type:"phrase",level:"600,e:"The conference will take place in Tokyo.",ej:"会議は東京で開催されます。"},
+{id:"p10",q:"in charge of",a:"〜を担当して",type:"phrase",level:"730,e:"Mr. Sato is in charge of this project.",ej:"佐藤さんがこのプロジェクトを担当しています。"},
+{id:"p11",q:"comply with",a:"〜に従う、順守する",type:"phrase",level:"730,e:"All staff must comply with the safety rules.",ej:"全スタッフは安全規則を順守しなければなりません。"},
+{id:"p12",q:"in response to",a:"〜に応じて、〜への返答として",type:"phrase",level:"730,e:"We changed the schedule in response to your request.",ej:"ご要望に応じて日程を変更しました。"},
+{id:"p13",q:"no later than",a:"遅くとも〜までに",type:"phrase",level:"730,e:"Submit the form no later than Friday.",ej:"遅くとも金曜日までに書類を提出してください。"},
+{id:"p14",q:"on behalf of",a:"〜を代表して、〜に代わって",type:"phrase",level:"730,e:"I am writing on behalf of our manager.",ej:"部長に代わってご連絡しています。"},
+{id:"p15",q:"prior to",a:"〜より前に",type:"phrase",level:"730,e:"Please check in prior to departure.",ej:"出発前にチェックインしてください。"},
+{id:"p16",q:"regardless of",a:"〜にかかわらず",type:"phrase",level:"860,e:"The fee applies regardless of age.",ej:"年齢にかかわらず料金がかかります。"},
+{id:"p17",q:"with regard to",a:"〜に関して",type:"phrase",level:"860,e:"I am contacting you with regard to your order.",ej:"ご注文に関してご連絡しています。"},
+{id:"p18",q:"be eligible for",a:"〜の資格がある",type:"phrase",level:"860,e:"You may be eligible for a discount.",ej:"割引を受ける資格がある可能性があります。"},
+{id:"p19",q:"at your convenience",a:"都合のよいときに",type:"phrase",level:"730,e:"Please call me at your convenience.",ej:"ご都合のよいときにお電話ください。"},
+{id:"p20",q:"free of charge",a:"無料で",type:"phrase",level:"600,e:"Parking is available free of charge.",ej:"駐車場は無料で利用できます。"}
 ];
 
 let learned = JSON.parse(localStorage.getItem("toeicLearnedV3")||"{}");
-let session=[], pos=0, correct=0, answered=false;
+let session=[], pos=0, correct=0, answered=false, results=[];
 
 const shuffle=a=>[...a].sort(()=>Math.random()-.5);
 function getPool(){
@@ -125,7 +128,7 @@ document.querySelectorAll("select").forEach(x=>x.addEventListener("change",updat
 
 function startQuiz(){
  const pool=getPool(); if(!pool.length){alert("この条件に該当する問題がないで。絞り込みを変えてな。");return;}
- session=shuffle(pool).slice(0,10);pos=0;correct=0;
+ session=shuffle(pool).slice(0,10);pos=0;correct=0;results=[];
  document.getElementById("setup").classList.add("hidden");document.getElementById("result").classList.add("hidden");document.getElementById("quiz").classList.remove("hidden");render();
 }
 function render(){
@@ -137,18 +140,19 @@ function render(){
  document.getElementById("typeBadge").textContent=x.type==="word"?"単語":"熟語";
  document.getElementById("levelBadge").textContent=`目安 ${x.level}+`;
  document.getElementById("learnedCheck").checked=!!learned[x.id];
- document.getElementById("feedback").textContent="";
+ document.getElementById("feedback").textContent=""; document.getElementById("example").classList.remove("show");
  document.getElementById("nextBtn").disabled=true;
  const wrong=shuffle(items.filter(y=>y.id!==x.id && y.a!==x.a)).slice(0,3).map(y=>y.a);
  const opts=shuffle([x.a,...wrong]); const box=document.getElementById("choices");box.innerHTML="";
  opts.forEach(o=>{const b=document.createElement("button");b.className="choice";b.textContent=o;b.onclick=()=>answer(b,o,x.a);box.appendChild(b);});
 }
 function answer(btn,val,ans){
- if(answered)return;answered=true; const good=val===ans;if(good)correct++;
+ if(answered)return;answered=true; const good=val===ans;if(good)correct++; const x=session[pos]; results.push({id:x.id,good});
  [...document.querySelectorAll(".choice")].forEach(b=>{b.disabled=true;if(b.textContent===ans)b.classList.add("correct");});
  if(!good)btn.classList.add("wrong");
  document.getElementById("feedback").textContent=good?"○ 正解！":`× 正解：${ans}`;
  document.getElementById("runningScore").textContent=`正解 ${correct}`;
+ document.getElementById("exampleEn").textContent=x.e; document.getElementById("exampleJa").textContent=x.ej; document.getElementById("example").classList.add("show");
  document.getElementById("nextBtn").disabled=false;
  document.getElementById("nextBtn").textContent=pos===session.length-1?"結果を見る":"次の問題";
 }
@@ -159,6 +163,20 @@ function showResult(){
  document.getElementById("score").textContent=`${correct}/${session.length}`;const r=Math.round(correct/session.length*100);
  document.getElementById("rate").textContent=r+"%";document.getElementById("learnedCount").textContent=Object.values(learned).filter(Boolean).length;
  document.getElementById("message").textContent=r>=90?"かなり仕上がってる！":r>=70?"ええ感じ。この調子！":r>=50?"あと一歩。未チェック中心で復習しよう。":"まずは頻出語から繰り返そう。";
+ const review=document.getElementById("reviewList"); review.innerHTML=""; session.forEach((x,i)=>{const row=document.createElement("div");row.className="review-item";const rr=results.find(z=>z.id===x.id);row.innerHTML=`<div class="review-q">${i+1}. ${x.q}</div><div class="review-a">${x.a}</div><div class="review-ok">${rr&&rr.good?"○ 正解":"× 不正解"}</div>`;review.appendChild(row);});
+ const wrongCount=results.filter(r=>!r.good).length;
+ const retryBtn=document.getElementById("retryWrongBtn");
+ retryBtn.textContent=wrongCount?`間違えた問題だけ復習（${wrongCount}問）`:"全問正解！復習問題なし";
+ retryBtn.disabled=wrongCount===0;
+}
+function retryWrong(){
+ const wrongIds=results.filter(r=>!r.good).map(r=>r.id);
+ if(!wrongIds.length)return;
+ session=shuffle(items.filter(x=>wrongIds.includes(x.id))).slice(0,10);
+ pos=0;correct=0;results=[];
+ document.getElementById("result").classList.add("hidden");
+ document.getElementById("quiz").classList.remove("hidden");
+ render();
 }
 function quitQuiz(){if(confirm("この10問を途中で終了する？"))backToSetup();}
 function backToSetup(){document.getElementById("quiz").classList.add("hidden");document.getElementById("result").classList.add("hidden");document.getElementById("setup").classList.remove("hidden");updatePool();}
