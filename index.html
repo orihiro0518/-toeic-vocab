@@ -5,24 +5,209 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111827">
 <title>TOEIC 10問トレーニング</title>
+
 <style>
-:root{--bg:#f4f6f8;--card:#fff;--text:#111827;--sub:#6b7280;--line:#e5e7eb;--ok:#166534;--bad:#991b1b}
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
-.wrap{max-width:560px;margin:auto;padding:18px 16px 36px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-h1{font-size:22px;margin:8px 0 3px}.small{color:var(--sub);font-size:13px}.card{background:var(--card);border-radius:20px;padding:18px;margin-top:16px;box-shadow:0 8px 24px rgba(0,0,0,.06)}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.controls select,.btn{width:100%;min-height:48px;border:1px solid var(--line);border-radius:14px;background:white;padding:10px 12px;font-size:16px}
-.btn{font-weight:700}.primary{background:#111827;color:#fff;border-color:#111827}.word{font-size:30px;font-weight:800;margin:12px 0 16px;line-height:1.2}
-.badge{display:inline-block;font-size:12px;background:#eef2ff;padding:5px 9px;border-radius:999px;margin-right:5px}.choices{display:grid;gap:10px}
-.choice{width:100%;text-align:left;min-height:54px;border:1px solid var(--line);border-radius:14px;background:#fff;padding:13px;font-size:16px}
-.choice.correct{border-color:#86efac;background:#f0fdf4}.choice.wrong{border-color:#fca5a5;background:#fef2f2}.choice:disabled{color:inherit;opacity:1}
-.feedback{min-height:25px;margin:12px 0 4px;font-weight:700}.example{display:none;margin-top:12px;padding:12px 14px;border-radius:14px;background:#f9fafb;line-height:1.55}.example.show{display:block}.example .en{font-weight:700}.review{margin-top:18px;text-align:left}.review-item{padding:12px 0;border-top:1px solid var(--line)}.review-item:first-child{border-top:0}.review-q{font-weight:800;font-size:17px}.review-a{font-size:14px;color:var(--sub);margin-top:3px}.review-ok{font-size:13px;font-weight:700;margin-top:4px}.remember{display:flex;align-items:center;gap:9px;margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
-.remember input{width:22px;height:22px}.progress{height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin-top:10px}.bar{height:100%;background:#111827;width:0}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.hidden{display:none}.result{text-align:center}.score{font-size:54px;font-weight:900;margin:12px 0}.stats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.stat{background:#f9fafb;border-radius:12px;padding:9px 12px}
+:root{
+  --bg:#0b0f17;
+  --bg2:#111827;
+  --card:rgba(255,255,255,.06);
+  --card2:rgba(255,255,255,.09);
+  --text:#f8fafc;
+  --sub:#94a3b8;
+  --line:rgba(255,255,255,.12);
+  --accent:#7c3aed;
+  --accent2:#2563eb;
+  --ok:#22c55e;
+  --bad:#ef4444;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;
+  background:
+    radial-gradient(circle at 10% 0%,rgba(124,58,237,.22),transparent 34%),
+    radial-gradient(circle at 100% 10%,rgba(37,99,235,.18),transparent 28%),
+    linear-gradient(180deg,#0b0f17 0%,#0f172a 100%);
+  color:var(--text);
+}
+.wrap{max-width:560px;margin:auto;padding:24px 16px 44px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{
+  font-size:25px;
+  line-height:1.15;
+  margin:8px 0 5px;
+  letter-spacing:-.03em;
+  font-weight:900
+}
+.small{color:var(--sub);font-size:13px}
+.card{
+  background:linear-gradient(180deg,var(--card2),var(--card));
+  border:1px solid var(--line);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border-radius:24px;
+  padding:18px;
+  margin-top:18px;
+  box-shadow:0 18px 50px rgba(0,0,0,.28)
+}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.controls select,.btn{
+  width:100%;
+  min-height:50px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:#111827;
+  color:var(--text);
+  padding:10px 12px;
+  font-size:16px
+}
+.controls select{appearance:auto}
+.btn{
+  font-weight:800;
+  letter-spacing:-.01em;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  transition:transform .08s ease,opacity .15s ease,border-color .15s ease
+}
+.btn:active{transform:scale(.985)}
+.btn:disabled{opacity:.4}
+.primary{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border-color:transparent;
+  box-shadow:0 12px 28px rgba(79,70,229,.28)
+}
+.word{
+  font-size:34px;
+  font-weight:900;
+  margin:15px 0 18px;
+  line-height:1.15;
+  letter-spacing:-.025em
+}
+.badge{
+  display:inline-block;
+  font-size:12px;
+  font-weight:700;
+  color:#dbeafe;
+  background:rgba(59,130,246,.13);
+  border:1px solid rgba(96,165,250,.18);
+  padding:6px 10px;
+  border-radius:999px;
+  margin-right:5px
+}
+.choices{display:grid;gap:11px}
+.choice{
+  width:100%;
+  text-align:left;
+  min-height:58px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:rgba(255,255,255,.045);
+  color:var(--text);
+  padding:14px;
+  font-size:16px;
+  font-weight:650;
+  transition:transform .08s ease,border-color .15s ease,background .15s ease
+}
+.choice:active{transform:scale(.99)}
+.choice.correct{
+  border-color:rgba(34,197,94,.7);
+  background:rgba(34,197,94,.13)
+}
+.choice.wrong{
+  border-color:rgba(239,68,68,.72);
+  background:rgba(239,68,68,.13)
+}
+.choice:disabled{color:inherit;opacity:1}
+.feedback{
+  min-height:26px;
+  margin:13px 0 4px;
+  font-weight:850;
+  letter-spacing:-.01em
+}
+.remember{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top:15px;
+  padding-top:14px;
+  border-top:1px solid var(--line);
+  color:#e2e8f0
+}
+.remember input{width:22px;height:22px;accent-color:#8b5cf6}
+.progress{
+  height:8px;
+  background:rgba(255,255,255,.09);
+  border-radius:99px;
+  overflow:hidden;
+  margin-top:11px
+}
+.bar{
+  height:100%;
+  background:linear-gradient(90deg,var(--accent),#3b82f6);
+  width:0;
+  border-radius:99px;
+  transition:width .25s ease
+}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+.hidden{display:none}
+.result{text-align:center}
+.score{
+  font-size:58px;
+  line-height:1;
+  font-weight:950;
+  margin:14px 0 10px;
+  letter-spacing:-.06em;
+  background:linear-gradient(135deg,#fff,#a5b4fc);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent
+}
+.stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.stat{
+  background:rgba(255,255,255,.05);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:10px 14px;
+  color:#cbd5e1
+}
+.stat b{color:#fff}
+.review-item{
+  text-align:left;
+  background:rgba(255,255,255,.045);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:13px 14px;
+  margin-top:10px
+}
+.review-q{font-weight:850;font-size:16px}
+.review-a{color:#cbd5e1;font-size:14px;margin-top:4px}
+.review-ok{font-size:13px;margin-top:6px;font-weight:800}
+.example{
+  display:none;
+  margin-top:12px;
+  padding:13px 14px;
+  border-radius:15px;
+  background:rgba(124,58,237,.10);
+  border:1px solid rgba(139,92,246,.18);
+  color:#e9d5ff;
+  line-height:1.55
+}
+.example.show{display:block}
+.example .jp{color:#cbd5e1;margin-top:4px;font-size:14px}
+#poolInfo{margin-top:10px}
+@media (max-width:380px){
+  h1{font-size:22px}
+  .word{font-size:30px}
+  .controls{grid-template-columns:1fr}
+  .score{font-size:52px}
+}
 </style>
+
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><div><h1>TOEIC 10問トレーニング</h1><div class="small">頻出単語・熟語を4択でサクッと</div></div></div>
+  <div class="top"><div><h1>TOEIC 10問トレーニング</h1><div class="small">頻出単語・熟語をテンポよく4択で</div></div></div>
 
   <div id="setup" class="card">
     <div class="controls">
@@ -63,56 +248,56 @@ h1{font-size:22px;margin:8px 0 3px}.small{color:var(--sub);font-size:13px}.card{
 </div>
 <script>
 const items = [
-{id:"w01",q:"available",a:"利用できる、空いている",type:"word",level:"600,e:"The meeting room is available this afternoon.",ej:"会議室は今日の午後空いています。"},
-{id:"w02",q:"confirm",a:"確認する",type:"word",level:"600,e:"Please confirm your reservation by Friday.",ej:"金曜日までに予約を確認してください。"},
-{id:"w03",q:"purchase",a:"購入する、購入",type:"word",level:"600,e:"You can purchase tickets online.",ej:"チケットはオンラインで購入できます。"},
-{id:"w04",q:"require",a:"必要とする",type:"word",level:"600,e:"This position requires three years of experience.",ej:"この職種には3年の経験が必要です。"},
-{id:"w05",q:"schedule",a:"予定、予定を組む",type:"word",level:"600,e:"We scheduled the interview for Monday.",ej:"面接を月曜日に予定しました。"},
-{id:"w06",q:"customer",a:"顧客",type:"word",level:"600,e:"Our staff will assist every customer.",ej:"当社のスタッフがすべてのお客様をサポートします。"},
-{id:"w07",q:"employee",a:"従業員",type:"word",level:"600,e:"All employees must attend the training.",ej:"全従業員は研修に参加しなければなりません。"},
-{id:"w08",q:"equipment",a:"設備、機器",type:"word",level:"600,e:"The new equipment will arrive tomorrow.",ej:"新しい機器は明日届きます。"},
-{id:"w09",q:"increase",a:"増加する、増加",type:"word",level:"600,e:"Sales increased by ten percent this year.",ej:"今年、売上は10％増加しました。"},
-{id:"w10",q:"provide",a:"提供する",type:"word",level:"600,e:"The hotel provides free breakfast.",ej:"そのホテルは無料の朝食を提供しています。"},
-{id:"w11",q:"attend",a:"出席する",type:"word",level:"600,e:"She will attend the conference next week.",ej:"彼女は来週その会議に出席します。"},
-{id:"w12",q:"delay",a:"遅らせる、遅延",type:"word",level:"600,e:"Heavy rain delayed the flight.",ej:"大雨でフライトが遅れました。"},
-{id:"w13",q:"department",a:"部署、部門",type:"word",level:"600,e:"Please contact the sales department.",ej:"営業部に連絡してください。"},
-{id:"w14",q:"invoice",a:"請求書",type:"word",level:"730,e:"We sent the invoice by email.",ej:"請求書をメールで送りました。"},
-{id:"w15",q:"applicant",a:"応募者",type:"word",level:"730,e:"Each applicant must submit a resume.",ej:"各応募者は履歴書を提出する必要があります。"},
-{id:"w16",q:"approve",a:"承認する",type:"word",level:"730,e:"The manager approved the budget.",ej:"部長は予算を承認しました。"},
-{id:"w17",q:"arrangement",a:"手配、取り決め",type:"word",level:"730,e:"We made travel arrangements for the guests.",ej:"来客のために旅行の手配をしました。"},
-{id:"w18",q:"deadline",a:"締め切り",type:"word",level:"730,e:"The deadline for applications is June 30.",ej:"応募の締め切りは6月30日です。"},
-{id:"w19",q:"efficient",a:"効率的な",type:"word",level:"730,e:"The new system is more efficient.",ej:"新しいシステムはより効率的です。"},
-{id:"w20",q:"estimate",a:"見積もる、見積もり",type:"word",level:"730,e:"We estimate the project will take two weeks.",ej:"そのプロジェクトには2週間かかると見積もっています。"},
-{id:"w21",q:"facility",a:"施設、設備",type:"word",level:"730,e:"The company opened a new production facility.",ej:"その会社は新しい生産施設を開設しました。"},
-{id:"w22",q:"implement",a:"実施する",type:"word",level:"730,e:"We will implement the new policy next month.",ej:"来月、新しい方針を実施します。"},
-{id:"w23",q:"negotiate",a:"交渉する",type:"word",level:"730,e:"They negotiated a new contract.",ej:"彼らは新しい契約について交渉しました。"},
-{id:"w24",q:"notify",a:"知らせる",type:"word",level:"730,e:"We will notify you of any changes.",ej:"変更があればお知らせします。"},
-{id:"w25",q:"postpone",a:"延期する",type:"word",level:"730,e:"The meeting was postponed until Friday.",ej:"会議は金曜日まで延期されました。"},
-{id:"w26",q:"proposal",a:"提案、提案書",type:"word",level:"730,e:"Please review the attached proposal.",ej:"添付の提案書をご確認ください。"},
-{id:"w27",q:"reimburse",a:"払い戻す、返済する",type:"word",level:"860,e:"The company will reimburse travel expenses.",ej:"会社が出張費を払い戻します。"},
-{id:"w28",q:"mandatory",a:"義務的な、必須の",type:"word",level:"860,e:"Attendance at the seminar is mandatory.",ej:"そのセミナーへの参加は必須です。"},
-{id:"w29",q:"eligible",a:"資格がある",type:"word",level:"860,e:"Full-time employees are eligible for this benefit.",ej:"正社員はこの福利厚生を受ける資格があります。"},
-{id:"w30",q:"substantial",a:"かなりの、相当な",type:"word",level:"860,e:"The company made a substantial investment.",ej:"その会社はかなりの投資を行いました。"},
-{id:"p01",q:"according to",a:"〜によると、〜に従って",type:"phrase",level:"600,e:"According to the report, sales are rising.",ej:"報告書によると、売上は伸びています。"},
-{id:"p02",q:"as soon as possible",a:"できるだけ早く",type:"phrase",level:"600,e:"Please reply as soon as possible.",ej:"できるだけ早く返信してください。"},
-{id:"p03",q:"be responsible for",a:"〜を担当している、責任がある",type:"phrase",level:"600,e:"She is responsible for customer support.",ej:"彼女は顧客対応を担当しています。"},
-{id:"p04",q:"in advance",a:"前もって",type:"phrase",level:"600,e:"Please book your seat in advance.",ej:"事前に座席を予約してください。"},
-{id:"p05",q:"on time",a:"時間どおりに",type:"phrase",level:"600,e:"The train arrived on time.",ej:"電車は時間どおりに到着しました。"},
-{id:"p06",q:"due to",a:"〜が原因で",type:"phrase",level:"600,e:"The event was canceled due to bad weather.",ej:"悪天候のためイベントは中止されました。"},
-{id:"p07",q:"fill out",a:"（書類などに）記入する",type:"phrase",level:"600,e:"Please fill out this form.",ej:"この用紙に記入してください。"},
-{id:"p08",q:"look forward to",a:"〜を楽しみに待つ",type:"phrase",level:"600,e:"We look forward to meeting you.",ej:"お会いできるのを楽しみにしています。"},
-{id:"p09",q:"take place",a:"開催される、起こる",type:"phrase",level:"600,e:"The conference will take place in Tokyo.",ej:"会議は東京で開催されます。"},
-{id:"p10",q:"in charge of",a:"〜を担当して",type:"phrase",level:"730,e:"Mr. Sato is in charge of this project.",ej:"佐藤さんがこのプロジェクトを担当しています。"},
-{id:"p11",q:"comply with",a:"〜に従う、順守する",type:"phrase",level:"730,e:"All staff must comply with the safety rules.",ej:"全スタッフは安全規則を順守しなければなりません。"},
-{id:"p12",q:"in response to",a:"〜に応じて、〜への返答として",type:"phrase",level:"730,e:"We changed the schedule in response to your request.",ej:"ご要望に応じて日程を変更しました。"},
-{id:"p13",q:"no later than",a:"遅くとも〜までに",type:"phrase",level:"730,e:"Submit the form no later than Friday.",ej:"遅くとも金曜日までに書類を提出してください。"},
-{id:"p14",q:"on behalf of",a:"〜を代表して、〜に代わって",type:"phrase",level:"730,e:"I am writing on behalf of our manager.",ej:"部長に代わってご連絡しています。"},
-{id:"p15",q:"prior to",a:"〜より前に",type:"phrase",level:"730,e:"Please check in prior to departure.",ej:"出発前にチェックインしてください。"},
-{id:"p16",q:"regardless of",a:"〜にかかわらず",type:"phrase",level:"860,e:"The fee applies regardless of age.",ej:"年齢にかかわらず料金がかかります。"},
-{id:"p17",q:"with regard to",a:"〜に関して",type:"phrase",level:"860,e:"I am contacting you with regard to your order.",ej:"ご注文に関してご連絡しています。"},
-{id:"p18",q:"be eligible for",a:"〜の資格がある",type:"phrase",level:"860,e:"You may be eligible for a discount.",ej:"割引を受ける資格がある可能性があります。"},
-{id:"p19",q:"at your convenience",a:"都合のよいときに",type:"phrase",level:"730,e:"Please call me at your convenience.",ej:"ご都合のよいときにお電話ください。"},
-{id:"p20",q:"free of charge",a:"無料で",type:"phrase",level:"600,e:"Parking is available free of charge.",ej:"駐車場は無料で利用できます。"}
+{id:"w01",q:"available",a:"利用できる、空いている",type:"word",level:"600",e:"The meeting room is available this afternoon.",ej:"会議室は今日の午後空いています。"},
+{id:"w02",q:"confirm",a:"確認する",type:"word",level:"600",e:"Please confirm your reservation by Friday.",ej:"金曜日までに予約を確認してください。"},
+{id:"w03",q:"purchase",a:"購入する、購入",type:"word",level:"600",e:"You can purchase tickets online.",ej:"チケットはオンラインで購入できます。"},
+{id:"w04",q:"require",a:"必要とする",type:"word",level:"600",e:"This position requires three years of experience.",ej:"この職種には3年の経験が必要です。"},
+{id:"w05",q:"schedule",a:"予定、予定を組む",type:"word",level:"600",e:"We scheduled the interview for Monday.",ej:"面接を月曜日に予定しました。"},
+{id:"w06",q:"customer",a:"顧客",type:"word",level:"600",e:"Our staff will assist every customer.",ej:"当社のスタッフがすべてのお客様をサポートします。"},
+{id:"w07",q:"employee",a:"従業員",type:"word",level:"600",e:"All employees must attend the training.",ej:"全従業員は研修に参加しなければなりません。"},
+{id:"w08",q:"equipment",a:"設備、機器",type:"word",level:"600",e:"The new equipment will arrive tomorrow.",ej:"新しい機器は明日届きます。"},
+{id:"w09",q:"increase",a:"増加する、増加",type:"word",level:"600",e:"Sales increased by ten percent this year.",ej:"今年、売上は10％増加しました。"},
+{id:"w10",q:"provide",a:"提供する",type:"word",level:"600",e:"The hotel provides free breakfast.",ej:"そのホテルは無料の朝食を提供しています。"},
+{id:"w11",q:"attend",a:"出席する",type:"word",level:"600",e:"She will attend the conference next week.",ej:"彼女は来週その会議に出席します。"},
+{id:"w12",q:"delay",a:"遅らせる、遅延",type:"word",level:"600",e:"Heavy rain delayed the flight.",ej:"大雨でフライトが遅れました。"},
+{id:"w13",q:"department",a:"部署、部門",type:"word",level:"600",e:"Please contact the sales department.",ej:"営業部に連絡してください。"},
+{id:"w14",q:"invoice",a:"請求書",type:"word",level:"730",e:"We sent the invoice by email.",ej:"請求書をメールで送りました。"},
+{id:"w15",q:"applicant",a:"応募者",type:"word",level:"730",e:"Each applicant must submit a resume.",ej:"各応募者は履歴書を提出する必要があります。"},
+{id:"w16",q:"approve",a:"承認する",type:"word",level:"730",e:"The manager approved the budget.",ej:"部長は予算を承認しました。"},
+{id:"w17",q:"arrangement",a:"手配、取り決め",type:"word",level:"730",e:"We made travel arrangements for the guests.",ej:"来客のために旅行の手配をしました。"},
+{id:"w18",q:"deadline",a:"締め切り",type:"word",level:"730",e:"The deadline for applications is June 30.",ej:"応募の締め切りは6月30日です。"},
+{id:"w19",q:"efficient",a:"効率的な",type:"word",level:"730",e:"The new system is more efficient.",ej:"新しいシステムはより効率的です。"},
+{id:"w20",q:"estimate",a:"見積もる、見積もり",type:"word",level:"730",e:"We estimate the project will take two weeks.",ej:"そのプロジェクトには2週間かかると見積もっています。"},
+{id:"w21",q:"facility",a:"施設、設備",type:"word",level:"730",e:"The company opened a new production facility.",ej:"その会社は新しい生産施設を開設しました。"},
+{id:"w22",q:"implement",a:"実施する",type:"word",level:"730",e:"We will implement the new policy next month.",ej:"来月、新しい方針を実施します。"},
+{id:"w23",q:"negotiate",a:"交渉する",type:"word",level:"730",e:"They negotiated a new contract.",ej:"彼らは新しい契約について交渉しました。"},
+{id:"w24",q:"notify",a:"知らせる",type:"word",level:"730",e:"We will notify you of any changes.",ej:"変更があればお知らせします。"},
+{id:"w25",q:"postpone",a:"延期する",type:"word",level:"730",e:"The meeting was postponed until Friday.",ej:"会議は金曜日まで延期されました。"},
+{id:"w26",q:"proposal",a:"提案、提案書",type:"word",level:"730",e:"Please review the attached proposal.",ej:"添付の提案書をご確認ください。"},
+{id:"w27",q:"reimburse",a:"払い戻す、返済する",type:"word",level:"860",e:"The company will reimburse travel expenses.",ej:"会社が出張費を払い戻します。"},
+{id:"w28",q:"mandatory",a:"義務的な、必須の",type:"word",level:"860",e:"Attendance at the seminar is mandatory.",ej:"そのセミナーへの参加は必須です。"},
+{id:"w29",q:"eligible",a:"資格がある",type:"word",level:"860",e:"Full-time employees are eligible for this benefit.",ej:"正社員はこの福利厚生を受ける資格があります。"},
+{id:"w30",q:"substantial",a:"かなりの、相当な",type:"word",level:"860",e:"The company made a substantial investment.",ej:"その会社はかなりの投資を行いました。"},
+{id:"p01",q:"according to",a:"〜によると、〜に従って",type:"phrase",level:"600",e:"According to the report, sales are rising.",ej:"報告書によると、売上は伸びています。"},
+{id:"p02",q:"as soon as possible",a:"できるだけ早く",type:"phrase",level:"600",e:"Please reply as soon as possible.",ej:"できるだけ早く返信してください。"},
+{id:"p03",q:"be responsible for",a:"〜を担当している、責任がある",type:"phrase",level:"600",e:"She is responsible for customer support.",ej:"彼女は顧客対応を担当しています。"},
+{id:"p04",q:"in advance",a:"前もって",type:"phrase",level:"600",e:"Please book your seat in advance.",ej:"事前に座席を予約してください。"},
+{id:"p05",q:"on time",a:"時間どおりに",type:"phrase",level:"600",e:"The train arrived on time.",ej:"電車は時間どおりに到着しました。"},
+{id:"p06",q:"due to",a:"〜が原因で",type:"phrase",level:"600",e:"The event was canceled due to bad weather.",ej:"悪天候のためイベントは中止されました。"},
+{id:"p07",q:"fill out",a:"（書類などに）記入する",type:"phrase",level:"600",e:"Please fill out this form.",ej:"この用紙に記入してください。"},
+{id:"p08",q:"look forward to",a:"〜を楽しみに待つ",type:"phrase",level:"600",e:"We look forward to meeting you.",ej:"お会いできるのを楽しみにしています。"},
+{id:"p09",q:"take place",a:"開催される、起こる",type:"phrase",level:"600",e:"The conference will take place in Tokyo.",ej:"会議は東京で開催されます。"},
+{id:"p10",q:"in charge of",a:"〜を担当して",type:"phrase",level:"730",e:"Mr. Sato is in charge of this project.",ej:"佐藤さんがこのプロジェクトを担当しています。"},
+{id:"p11",q:"comply with",a:"〜に従う、順守する",type:"phrase",level:"730",e:"All staff must comply with the safety rules.",ej:"全スタッフは安全規則を順守しなければなりません。"},
+{id:"p12",q:"in response to",a:"〜に応じて、〜への返答として",type:"phrase",level:"730",e:"We changed the schedule in response to your request.",ej:"ご要望に応じて日程を変更しました。"},
+{id:"p13",q:"no later than",a:"遅くとも〜までに",type:"phrase",level:"730",e:"Submit the form no later than Friday.",ej:"遅くとも金曜日までに書類を提出してください。"},
+{id:"p14",q:"on behalf of",a:"〜を代表して、〜に代わって",type:"phrase",level:"730",e:"I am writing on behalf of our manager.",ej:"部長に代わってご連絡しています。"},
+{id:"p15",q:"prior to",a:"〜より前に",type:"phrase",level:"730",e:"Please check in prior to departure.",ej:"出発前にチェックインしてください。"},
+{id:"p16",q:"regardless of",a:"〜にかかわらず",type:"phrase",level:"860",e:"The fee applies regardless of age.",ej:"年齢にかかわらず料金がかかります。"},
+{id:"p17",q:"with regard to",a:"〜に関して",type:"phrase",level:"860",e:"I am contacting you with regard to your order.",ej:"ご注文に関してご連絡しています。"},
+{id:"p18",q:"be eligible for",a:"〜の資格がある",type:"phrase",level:"860",e:"You may be eligible for a discount.",ej:"割引を受ける資格がある可能性があります。"},
+{id:"p19",q:"at your convenience",a:"都合のよいときに",type:"phrase",level:"730",e:"Please call me at your convenience.",ej:"ご都合のよいときにお電話ください。"},
+{id:"p20",q:"free of charge",a:"無料で",type:"phrase",level:"600",e:"Parking is available free of charge.",ej:"駐車場は無料で利用できます。"}
 ];
 
 let learned = JSON.parse(localStorage.getItem("toeicLearnedV3")||"{}");
