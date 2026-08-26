@@ -195,6 +195,12 @@ h1{
 }
 .example.show{display:block}
 .example .jp{color:#cbd5e1;margin-top:4px;font-size:14px}
+.speak-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid var(--line);background:rgba(255,255,255,.06);color:#e2e8f0;
+  border-radius:12px;padding:8px 11px;font-size:13px;font-weight:750;margin-top:8px
+}
+.speak-btn:active{transform:scale(.98)}
 #poolInfo{margin-top:10px}
 @media (max-width:380px){
   h1{font-size:22px}
@@ -245,7 +251,8 @@ h1{
     <div class="progress"><div id="bar" class="bar"></div></div>
     <div style="margin-top:14px"><span id="typeBadge" class="badge"></span><span id="levelBadge" class="badge"></span></div>
     <div id="question" class="word"></div>
-    <div id="choices" class="choices"></div>
+    <button class="speak-btn" onclick="speakCurrentWord()">🔊 単語を聞く</button>
+    <div id="choices" class="choices" style="margin-top:12px"></div>
     <div id="feedback" class="feedback"></div><div id="example" class="example"><div class="small">例文</div><div id="exampleEn" class="en"></div><div id="exampleJa" class="small" style="margin-top:4px"></div></div>
     <label class="remember"><input id="learnedCheck" type="checkbox" onchange="toggleLearned()"> <span>この単語・熟語は覚えた</span></label>
     <div class="actions"><button class="btn" onclick="quitQuiz()">終了</button><button id="nextBtn" class="btn primary" onclick="nextQuestion()" disabled>次の問題</button></div>
@@ -327,6 +334,22 @@ function getPool(){
 }
 function updatePool(){const n=getPool().length;document.getElementById("poolInfo").textContent=`対象：${n}項目（10問未満なら対象分だけ出題）`;}
 document.querySelectorAll("select").forEach(x=>x.addEventListener("change",updatePool)); updatePool();
+
+
+function speakEnglish(text){
+ if(!text || !("speechSynthesis" in window)){alert("このブラウザでは読み上げに対応してないみたいや。");return;}
+ window.speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang="en-US"; u.rate=0.82; u.pitch=1;
+ const voices=window.speechSynthesis.getVoices();
+ const preferred=voices.find(v=>v.lang==="en-US" && /Samantha|Ava|Aaron|Alex/i.test(v.name))
+   || voices.find(v=>v.lang==="en-US")
+   || voices.find(v=>v.lang && v.lang.startsWith("en"));
+ if(preferred)u.voice=preferred;
+ window.speechSynthesis.speak(u);
+}
+function speakCurrentWord(){ if(session[pos]) speakEnglish(session[pos].q); }
+function speakCurrentExample(){ if(session[pos]) speakEnglish(session[pos].e); }
 
 function startQuiz(){
  const pool=getPool(); if(!pool.length){alert("この条件に該当する問題がないで。絞り込みを変えてな。");return;}
