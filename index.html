@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>TOEIC 単語トレーニング</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --text: #172033;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --ok: #16a34a;
+    --ng: #dc2626;
+    --border: #e5e7eb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .app {
+    width: min(100%, 520px);
+    margin: 0 auto;
+    padding: max(18px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  }
+  h1 { font-size: 24px; margin: 4px 0 4px; }
+  .sub { color: var(--muted); margin-bottom: 14px; font-size: 14px; }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px;
+    text-align: center;
+  }
+  .stat b { display: block; font-size: 20px; }
+  .stat span { font-size: 11px; color: var(--muted); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    min-height: 320px;
+    padding: 28px 20px;
+    box-shadow: 0 8px 24px rgba(15,23,42,.06);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .word { font-size: 38px; font-weight: 800; letter-spacing: .2px; }
+  .meaning { font-size: 22px; margin-top: 18px; display: none; }
+  .example { margin-top: 12px; color: var(--muted); font-size: 15px; line-height: 1.6; display:none; }
+  .tap { margin-top: 22px; color: var(--accent); font-weight: 700; font-size: 14px; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  button {
+    appearance: none;
+    border: none;
+    border-radius: 15px;
+    padding: 15px 12px;
+    font-size: 16px;
+    font-weight: 750;
+    cursor: pointer;
+  }
+  .again { background: #fee2e2; color: #991b1b; }
+  .known { background: #dcfce7; color: #166534; }
+  .primary { width: 100%; margin-top: 10px; background: var(--accent); color: white; }
+  .secondary { width: 100%; margin-top: 10px; background: #e5e7eb; color: #111827; }
+  .quiz { display: none; }
+  .choices { display:grid; gap:10px; width:100%; margin-top:18px; }
+  .choice { background:#f8fafc; border:1px solid var(--border); color:var(--text); text-align:left; }
+  .choice.correct { background:#dcfce7; border-color:#86efac; }
+  .choice.wrong { background:#fee2e2; border-color:#fca5a5; }
+  .footer { text-align:center; color:var(--muted); font-size:12px; margin-top:14px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>TOEIC 単語トレーニング</h1>
+  <div class="sub">スマホで1日10分。タップして意味を確認。</div>
+
+  <div class="stats">
+    <div class="stat"><b id="learned">0</b><span>覚えた</span></div>
+    <div class="stat"><b id="review">0</b><span>復習</span></div>
+    <div class="stat"><b id="accuracy">-</b><span>クイズ正答率</span></div>
+  </div>
+
+  <section id="studyMode">
+    <div class="card" id="wordCard">
+      <div class="word" id="word"></div>
+      <div class="meaning" id="meaning"></div>
+      <div class="example" id="example"></div>
+      <div class="tap" id="tapHint">タップして意味を見る</div>
+    </div>
+    <div class="actions">
+      <button class="again" id="againBtn">🔁 もう一度</button>
+      <button class="known" id="knownBtn">👍 覚えた</button>
+    </div>
+    <button class="primary" id="quizBtn">4択クイズをする</button>
+  </section>
+
+  <section id="quizMode" class="quiz">
+    <div class="card">
+      <div style="color:var(--muted);font-size:14px;margin-bottom:10px">この単語の意味は？</div>
+      <div class="word" id="quizWord"></div>
+      <div class="choices" id="choices"></div>
+    </div>
+    <button class="secondary" id="backBtn">単語学習に戻る</button>
+  </section>
+
+  <div class="footer">学習記録はこのブラウザ内に保存されます。</div>
+</div>
+
+<script>
+const words = [
+  {w:'available', m:'利用できる・手に入る', e:'The meeting room is available this afternoon.'},
+  {w:'confirm', m:'確認する', e:'Please confirm your reservation by Friday.'},
+  {w:'purchase', m:'購入する・購入', e:'Customers can purchase tickets online.'},
+  {w:'require', m:'必要とする・要求する', e:'This position requires three years of experience.'},
+  {w:'provide', m:'提供する', e:'The hotel provides free Wi-Fi.'},
+  {w:'increase', m:'増える・増やす', e:'Sales increased by ten percent.'},
+  {w:'schedule', m:'予定・予定を組む', e:'The interview is scheduled for Monday.'},
+  {w:'employee', m:'従業員', e:'All employees must attend the training.'},
+  {w:'customer', m:'顧客', e:'Customer satisfaction is our priority.'},
+  {w:'department', m:'部署・部門', e:'Please contact the sales department.'},
+  {w:'equipment', m:'設備・機器', e:'The new equipment arrived yesterday.'},
+  {w:'responsible', m:'責任がある', e:'She is responsible for the project.'},
+  {w:'opportunity', m:'機会', e:'This is a great opportunity to learn.'},
+  {w:'delivery', m:'配達・配送', e:'Free delivery is available this week.'},
+  {w:'approximately', m:'およそ', e:'The trip takes approximately two hours.'},
+  {w:'improve', m:'改善する', e:'We need to improve customer service.'},
+  {w:'annual', m:'年1回の・年間の', e:'The annual meeting will be held in May.'},
+  {w:'delay', m:'遅らせる・遅延', e:'Bad weather delayed the flight.'},
+  {w:'apply', m:'申し込む・適用する', e:'You can apply for the job online.'},
+  {w:'efficient', m:'効率的な', e:'The new system is more efficient.'}
+];
+
+let index = Number(localStorage.getItem('vocabIndex') || 0) % words.length;
+let learned = Number(localStorage.getItem('learned') || 0);
+let review = Number(localStorage.getItem('review') || 0);
+let correct = Number(localStorage.getItem('correct') || 0);
+let total = Number(localStorage.getItem('total') || 0);
+let revealed = false;
+
+const $ = s => document.querySelector(s);
+function save(){
+  localStorage.setItem('vocabIndex', index);
+  localStorage.setItem('learned', learned);
+  localStorage.setItem('review', review);
+  localStorage.setItem('correct', correct);
+  localStorage.setItem('total', total);
+}
+function stats(){
+  $('#learned').textContent = learned;
+  $('#review').textContent = review;
+  $('#accuracy').textContent = total ? Math.round(correct/total*100)+'%' : '-';
+}
+function renderWord(){
+  const x = words[index];
+  $('#word').textContent = x.w;
+  $('#meaning').textContent = x.m;
+  $('#example').textContent = x.e;
+  $('#meaning').style.display = 'none';
+  $('#example').style.display = 'none';
+  $('#tapHint').style.display = 'block';
+  revealed = false;
+  stats();
+}
+function reveal(){
+  revealed = true;
+  $('#meaning').style.display = 'block';
+  $('#example').style.display = 'block';
+  $('#tapHint').style.display = 'none';
+}
+function next(){ index = (index + 1) % words.length; save(); renderWord(); }
+$('#wordCard').onclick = reveal;
+$('#knownBtn').onclick = () => { learned++; next(); };
+$('#againBtn').onclick = () => { review++; next(); };
+
+function shuffle(a){ return [...a].sort(()=>Math.random()-.5); }
+function startQuiz(){
+  $('#studyMode').style.display='none';
+  $('#quizMode').style.display='block';
+  makeQuestion();
+}
+function makeQuestion(){
+  const q = words[Math.floor(Math.random()*words.length)];
+  $('#quizWord').textContent=q.w;
+  const wrong = shuffle(words.filter(x=>x.w!==q.w)).slice(0,3).map(x=>x.m);
+  const opts = shuffle([q.m, ...wrong]);
+  const box = $('#choices'); box.innerHTML='';
+  opts.forEach(m=>{
+    const b=document.createElement('button'); b.className='choice'; b.textContent=m;
+    b.onclick=()=>{
+      [...box.children].forEach(x=>x.disabled=true);
+      total++;
+      if(m===q.m){ correct++; b.classList.add('correct'); }
+      else {
+        b.classList.add('wrong');
+        [...box.children].find(x=>x.textContent===q.m)?.classList.add('correct');
+      }
+      save(); stats();
+      setTimeout(makeQuestion, 850);
+    };
+    box.appendChild(b);
+  });
+}
+$('#quizBtn').onclick=startQuiz;
+$('#backBtn').onclick=()=>{ $('#quizMode').style.display='none'; $('#studyMode').style.display='block'; renderWord(); };
+
+renderWord();
+</script>
+</body>
+</html>
