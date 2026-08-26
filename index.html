@@ -253,7 +253,7 @@ h1{
     <div id="question" class="word"></div>
     <button class="speak-btn" onclick="speakCurrentWord()">🔊 単語を聞く</button>
     <div id="choices" class="choices" style="margin-top:12px"></div>
-    <div id="feedback" class="feedback"></div><div id="example" class="example"><div class="small">例文</div><div id="exampleEn" class="en"></div><div id="exampleJa" class="small" style="margin-top:4px"></div></div>
+    <div id="feedback" class="feedback"></div><div id="example" class="example"><div class="small">例文</div><div id="exampleEn" class="en"></div><div id="exampleJa" class="small" style="margin-top:4px"></div><button type="button" class="speak-btn" onclick="speakCurrentExample()">🔊 例文を聞く</button></div>
     <label class="remember"><input id="learnedCheck" type="checkbox" onchange="toggleLearned()"> <span>この単語・熟語は覚えた</span></label>
     <div class="actions"><button class="btn" onclick="quitQuiz()">終了</button><button id="nextBtn" class="btn primary" onclick="nextQuestion()" disabled>次の問題</button></div>
   </div>
