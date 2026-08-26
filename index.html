@@ -219,11 +219,25 @@ h1{
       <div><div class="small">覚えたチェック</div>
         <select id="learnedFilter">
           <option value="all">すべて</option><option value="unlearned">未チェックのみ</option><option value="learned">チェック済みのみ</option>
+          <option value="weak">苦手優先（間違い多い順）</option>
         </select>
       </div>
     </div>
     <button class="btn primary" style="margin-top:14px" onclick="startQuiz()">ランダム10問スタート</button>
     <div class="small" id="poolInfo" style="margin-top:10px"></div>
+  </div>
+
+  <div id="dashboard" class="card">
+    <div class="top"><div><b>学習データ</b><div class="small">このiPhoneに自動保存</div></div><div class="badge">STATS</div></div>
+    <div class="stats" style="margin-top:14px">
+      <div class="stat">累計 <b id="totalAnswered">0問</b></div>
+      <div class="stat">正答率 <b id="overallRate">0%</b></div>
+      <div class="stat">覚えた <b id="dashLearned">0</b></div>
+    </div>
+    <div style="margin-top:16px;text-align:left">
+      <div class="small">最近7回のスコア</div>
+      <div id="historyBars" style="display:flex;align-items:end;gap:7px;height:86px;margin-top:10px"></div>
+    </div>
   </div>
 
   <div id="quiz" class="card hidden">
@@ -301,19 +315,23 @@ const items = [
 ];
 
 let learned = JSON.parse(localStorage.getItem("toeicLearnedV3")||"{}");
+let stats = JSON.parse(localStorage.getItem("toeicStatsV1")||'{"total":0,"correct":0,"wrong":{},"history":[]}');
 let session=[], pos=0, correct=0, answered=false, results=[];
 
 const shuffle=a=>[...a].sort(()=>Math.random()-.5);
 function getPool(){
  const t=document.getElementById("typeFilter").value, l=document.getElementById("learnedFilter").value;
- return items.filter(x=>(t==="all"||x.type===t)&&(l==="all"||(l==="learned"&&learned[x.id])||(l==="unlearned"&&!learned[x.id])));
+ let pool=items.filter(x=>(t==="all"||x.type===t)&&(l==="all"||l==="weak"||(l==="learned"&&learned[x.id])||(l==="unlearned"&&!learned[x.id])));
+ if(l==="weak") pool=[...pool].sort((a,b)=>(stats.wrong[b.id]||0)-(stats.wrong[a.id]||0));
+ return pool;
 }
 function updatePool(){const n=getPool().length;document.getElementById("poolInfo").textContent=`対象：${n}項目（10問未満なら対象分だけ出題）`;}
 document.querySelectorAll("select").forEach(x=>x.addEventListener("change",updatePool)); updatePool();
 
 function startQuiz(){
  const pool=getPool(); if(!pool.length){alert("この条件に該当する問題がないで。絞り込みを変えてな。");return;}
- session=shuffle(pool).slice(0,10);pos=0;correct=0;results=[];
+ const weak=document.getElementById("learnedFilter").value==="weak";
+ session=(weak?shuffle(pool.slice(0,Math.min(20,pool.length))):shuffle(pool)).slice(0,10);pos=0;correct=0;results=[];
  document.getElementById("setup").classList.add("hidden");document.getElementById("result").classList.add("hidden");document.getElementById("quiz").classList.remove("hidden");render();
 }
 function render(){
@@ -341,13 +359,15 @@ function answer(btn,val,ans){
  document.getElementById("nextBtn").disabled=false;
  document.getElementById("nextBtn").textContent=pos===session.length-1?"結果を見る":"次の問題";
 }
-function toggleLearned(){const x=session[pos];learned[x.id]=document.getElementById("learnedCheck").checked;localStorage.setItem("toeicLearnedV3",JSON.stringify(learned));}
+function toggleLearned(){const x=session[pos];learned[x.id]=document.getElementById("learnedCheck").checked;localStorage.setItem("toeicLearnedV3",JSON.stringify(learned));renderDashboard();}
 function nextQuestion(){if(!answered)return;if(pos<session.length-1){pos++;render()}else showResult();}
 function showResult(){
  document.getElementById("quiz").classList.add("hidden");document.getElementById("result").classList.remove("hidden");
  document.getElementById("score").textContent=`${correct}/${session.length}`;const r=Math.round(correct/session.length*100);
  document.getElementById("rate").textContent=r+"%";document.getElementById("learnedCount").textContent=Object.values(learned).filter(Boolean).length;
  document.getElementById("message").textContent=r>=90?"かなり仕上がってる！":r>=70?"ええ感じ。この調子！":r>=50?"あと一歩。未チェック中心で復習しよう。":"まずは頻出語から繰り返そう。";
+ stats.history.push({date:new Date().toLocaleDateString("ja-JP",{month:"numeric",day:"numeric"}),score:r});
+ stats.history=stats.history.slice(-20); localStorage.setItem("toeicStatsV1",JSON.stringify(stats)); renderDashboard();
  const review=document.getElementById("reviewList"); review.innerHTML=""; session.forEach((x,i)=>{const row=document.createElement("div");row.className="review-item";const rr=results.find(z=>z.id===x.id);row.innerHTML=`<div class="review-q">${i+1}. ${x.q}</div><div class="review-a">${x.a}</div><div class="review-ok">${rr&&rr.good?"○ 正解":"× 不正解"}</div>`;review.appendChild(row);});
  const wrongCount=results.filter(r=>!r.good).length;
  const retryBtn=document.getElementById("retryWrongBtn");
@@ -363,6 +383,18 @@ function retryWrong(){
  document.getElementById("quiz").classList.remove("hidden");
  render();
 }
+function renderDashboard(){
+ document.getElementById("totalAnswered").textContent=stats.total+"問";
+ document.getElementById("overallRate").textContent=(stats.total?Math.round(stats.correct/stats.total*100):0)+"%";
+ document.getElementById("dashLearned").textContent=Object.values(learned).filter(Boolean).length;
+ const box=document.getElementById("historyBars"); box.innerHTML="";
+ stats.history.slice(-7).forEach(h=>{const w=document.createElement("div");w.style.cssText="flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;height:100%;gap:4px";
+ const pct=document.createElement("div");pct.textContent=h.score+"%";pct.style.cssText="font-size:10px;color:#94a3b8";
+ const bar=document.createElement("div");bar.style.cssText=`width:100%;max-width:32px;height:${Math.max(5,h.score*.55)}px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#8b5cf6,#2563eb)`;
+ const d=document.createElement("div");d.textContent=h.date;d.style.cssText="font-size:9px;color:#64748b;white-space:nowrap";w.append(pct,bar,d);box.appendChild(w);});
+ if(!stats.history.length)box.innerHTML='<div class="small" style="margin:auto">10問解くとここに記録されるで</div>';
+}
+renderDashboard();
 function quitQuiz(){if(confirm("この10問を途中で終了する？"))backToSetup();}
 function backToSetup(){document.getElementById("quiz").classList.add("hidden");document.getElementById("result").classList.add("hidden");document.getElementById("setup").classList.remove("hidden");updatePool();}
 </script>
