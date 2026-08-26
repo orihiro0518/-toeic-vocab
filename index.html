@@ -231,7 +231,16 @@ h1{
         </select>
       </div>
     </div>
+    <div style="margin-top:12px">
+      <div class="small">出題方向</div>
+      <select id="directionMode" style="width:100%;min-height:50px;border:1px solid var(--line);border-radius:15px;background:#111827;color:var(--text);padding:10px 12px;font-size:16px">
+        <option value="en-ja">英語 → 日本語</option>
+        <option value="ja-en">日本語 → 英語</option>
+        <option value="mix">ランダムMIX</option>
+      </select>
+    </div>
     <button class="btn primary" style="margin-top:14px" onclick="startQuiz()">ランダム10問スタート</button>
+    <button class="btn" style="margin-top:10px" onclick="startListeningQuiz()">🎧 リスニング10問</button>
     <div class="small" id="poolInfo" style="margin-top:10px"></div>
   </div>
 
@@ -325,7 +334,7 @@ const items = [
 
 let learned = JSON.parse(localStorage.getItem("toeicLearnedV3")||"{}");
 let stats = JSON.parse(localStorage.getItem("toeicStatsV1")||'{"total":0,"correct":0,"wrong":{},"history":[]}');
-let session=[], pos=0, correct=0, answered=false, results=[];
+let session=[], pos=0, correct=0, answered=false, results=[], listeningMode=false, currentDirection="en-ja";
 
 const shuffle=a=>[...a].sort(()=>Math.random()-.5);
 function getPool(){
@@ -362,32 +371,79 @@ function speakEnglish(text){
 function speakCurrentWord(){ if(session[pos]) speakEnglish(session[pos].q); }
 function speakCurrentExample(){ if(session[pos]) speakEnglish(session[pos].e); }
 
-function startQuiz(){
+function startListeningQuiz(){
+ listeningMode=true;
+ startQuiz(true);
+}
+function startQuiz(fromListening=false){
+ if(!fromListening) listeningMode=false;
  const pool=getPool(); if(!pool.length){alert("この条件に該当する問題がないで。絞り込みを変えてな。");return;}
  const weak=document.getElementById("learnedFilter").value==="weak";
- session=(weak?shuffle(pool.slice(0,Math.min(20,pool.length))):shuffle(pool)).slice(0,10);pos=0;correct=0;results=[];
- document.getElementById("setup").classList.add("hidden");document.getElementById("result").classList.add("hidden");document.getElementById("quiz").classList.remove("hidden");render();
+ session=(weak?shuffle(pool.slice(0,Math.min(20,pool.length))):shuffle(pool)).slice(0,10);
+ pos=0;correct=0;results=[];
+ currentDirection=document.getElementById("directionMode").value;
+ document.getElementById("setup").classList.add("hidden");
+ document.getElementById("result").classList.add("hidden");
+ document.getElementById("quiz").classList.remove("hidden");
+ render();
 }
 function render(){
- answered=false; const x=session[pos];
+ answered=false;
+ const x=session[pos];
  document.getElementById("counter").textContent=`${pos+1} / ${session.length}`;
  document.getElementById("runningScore").textContent=`正解 ${correct}`;
  document.getElementById("bar").style.width=`${(pos/session.length)*100}%`;
- document.getElementById("question").textContent=x.q;
- document.getElementById("typeBadge").textContent=x.type==="word"?"単語":"熟語";
  document.getElementById("levelBadge").textContent=`目安 ${x.level}+`;
  document.getElementById("learnedCheck").checked=!!learned[x.id];
- document.getElementById("feedback").textContent=""; document.getElementById("example").classList.remove("show");
+ document.getElementById("feedback").textContent="";
+ document.getElementById("example").classList.remove("show");
  document.getElementById("nextBtn").disabled=true;
- const wrong=shuffle(items.filter(y=>y.id!==x.id && y.a!==x.a)).slice(0,3).map(y=>y.a);
- const opts=shuffle([x.a,...wrong]); const box=document.getElementById("choices");box.innerHTML="";
- opts.forEach(o=>{const b=document.createElement("button");b.className="choice";b.textContent=o;b.onclick=()=>answer(b,o,x.a);box.appendChild(b);});
+
+ let answerValue, wrong;
+ if(listeningMode){
+   x._dir="listen";
+   document.getElementById("typeBadge").textContent="🎧 リスニング";
+   document.getElementById("question").textContent="音声を聞いて意味を選択";
+   answerValue=x.a;
+   wrong=shuffle(items.filter(y=>y.id!==x.id && y.a!==x.a)).slice(0,3).map(y=>y.a);
+   setTimeout(()=>speakEnglish(x.q),250);
+ }else{
+   const dir=currentDirection==="mix" ? (Math.random()<0.5 ? "en-ja" : "ja-en") : currentDirection;
+   x._dir=dir;
+   document.getElementById("typeBadge").textContent=x.type==="word"?"単語":"熟語";
+   if(dir==="ja-en"){
+     document.getElementById("question").textContent=x.a;
+     answerValue=x.q;
+     wrong=shuffle(items.filter(y=>y.id!==x.id && y.q!==x.q)).slice(0,3).map(y=>y.q);
+   }else{
+     document.getElementById("question").textContent=x.q;
+     answerValue=x.a;
+     wrong=shuffle(items.filter(y=>y.id!==x.id && y.a!==x.a)).slice(0,3).map(y=>y.a);
+   }
+ }
+
+ const audioBtn=document.querySelector('button[onclick="speakCurrentWord()"]');
+ if(audioBtn) audioBtn.textContent=listeningMode ? "🔊 もう一度聞く" : "🔊 単語を聞く";
+
+ const opts=shuffle([answerValue,...wrong]);
+ const box=document.getElementById("choices");
+ box.innerHTML="";
+ opts.forEach(o=>{
+   const b=document.createElement("button");
+   b.className="choice";
+   b.textContent=o;
+   b.onclick=()=>answer(b,o,answerValue);
+   box.appendChild(b);
+ });
 }
 function answer(btn,val,ans){
  if(answered)return;answered=true; const good=val===ans;if(good)correct++; const x=session[pos]; results.push({id:x.id,good});
  [...document.querySelectorAll(".choice")].forEach(b=>{b.disabled=true;if(b.textContent===ans)b.classList.add("correct");});
  if(!good)btn.classList.add("wrong");
  document.getElementById("feedback").textContent=good?"○ 正解！":`× 正解：${ans}`;
+ if(x._dir==="listen" || x._dir==="ja-en"){
+   document.getElementById("feedback").textContent += `　${x.q} = ${x.a}`;
+ }
  document.getElementById("runningScore").textContent=`正解 ${correct}`;
  document.getElementById("exampleEn").textContent=x.e; document.getElementById("exampleJa").textContent=x.ej; document.getElementById("example").classList.add("show");
  document.getElementById("nextBtn").disabled=false;
@@ -409,6 +465,7 @@ function showResult(){
  retryBtn.disabled=wrongCount===0;
 }
 function retryWrong(){
+ listeningMode=false;
  const wrongIds=results.filter(r=>!r.good).map(r=>r.id);
  if(!wrongIds.length)return;
  session=shuffle(items.filter(x=>wrongIds.includes(x.id))).slice(0,10);
