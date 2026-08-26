@@ -41,6 +41,8 @@ h1{
   letter-spacing:-.03em;
   font-weight:900
 }
+.home-title{cursor:pointer;user-select:none;-webkit-user-select:none}
+.home-title:active{opacity:.65;transform:scale(.99)}
 .small{color:var(--sub);font-size:13px}
 .card{
   background:linear-gradient(180deg,var(--card2),var(--card));
@@ -213,7 +215,7 @@ h1{
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><div><h1>TOEIC 10問トレーニング</h1><div class="small">頻出単語・熟語をテンポよく4択で</div></div></div>
+  <div class="top"><div><h1 class="home-title" onclick="goHome()" role="button" aria-label="トップに戻る">TOEIC 10問トレーニング</h1><div class="small">頻出単語・熟語をテンポよく4択で</div></div></div>
 
   <div id="setup" class="card">
     <div class="controls">
@@ -336,6 +338,15 @@ function updatePool(){const n=getPool().length;document.getElementById("poolInfo
 document.querySelectorAll("select").forEach(x=>x.addEventListener("change",updatePool)); updatePool();
 
 
+function goHome(){
+ window.speechSynthesis && window.speechSynthesis.cancel();
+ document.getElementById("quiz").classList.add("hidden");
+ document.getElementById("result").classList.add("hidden");
+ document.getElementById("setup").classList.remove("hidden");
+ document.getElementById("dashboard").classList.remove("hidden");
+ updatePool(); renderDashboard();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
 function speakEnglish(text){
  if(!text || !("speechSynthesis" in window)){alert("このブラウザでは読み上げに対応してないみたいや。");return;}
  window.speechSynthesis.cancel();
