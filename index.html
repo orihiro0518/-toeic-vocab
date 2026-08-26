@@ -3,222 +3,196 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>TOEIC 単語トレーニング</title>
+<meta name="theme-color" content="#f7c600" />
+<title>TOEIC 金フレ風 単語トレーニング</title>
 <style>
-  :root {
-    --bg: #f5f7fb;
-    --card: #ffffff;
-    --text: #172033;
-    --muted: #6b7280;
-    --accent: #2563eb;
-    --ok: #16a34a;
-    --ng: #dc2626;
-    --border: #e5e7eb;
+  :root{
+    --bg:#f5f5f2; --card:#fff; --text:#161616; --muted:#6b7280;
+    --gold:#f7c600; --gold2:#ffe77a; --ok:#16833f; --ng:#c63737; --line:#e7e7e2;
   }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-  }
-  .app {
-    width: min(100%, 520px);
-    margin: 0 auto;
-    padding: max(18px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
-  }
-  h1 { font-size: 24px; margin: 4px 0 4px; }
-  .sub { color: var(--muted); margin-bottom: 14px; font-size: 14px; }
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-  .stat {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 10px;
-    text-align: center;
-  }
-  .stat b { display: block; font-size: 20px; }
-  .stat span { font-size: 11px; color: var(--muted); }
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 22px;
-    min-height: 320px;
-    padding: 28px 20px;
-    box-shadow: 0 8px 24px rgba(15,23,42,.06);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-  }
-  .word { font-size: 38px; font-weight: 800; letter-spacing: .2px; }
-  .meaning { font-size: 22px; margin-top: 18px; display: none; }
-  .example { margin-top: 12px; color: var(--muted); font-size: 15px; line-height: 1.6; display:none; }
-  .tap { margin-top: 22px; color: var(--accent); font-weight: 700; font-size: 14px; }
-  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-  button {
-    appearance: none;
-    border: none;
-    border-radius: 15px;
-    padding: 15px 12px;
-    font-size: 16px;
-    font-weight: 750;
-    cursor: pointer;
-  }
-  .again { background: #fee2e2; color: #991b1b; }
-  .known { background: #dcfce7; color: #166534; }
-  .primary { width: 100%; margin-top: 10px; background: var(--accent); color: white; }
-  .secondary { width: 100%; margin-top: 10px; background: #e5e7eb; color: #111827; }
-  .quiz { display: none; }
-  .choices { display:grid; gap:10px; width:100%; margin-top:18px; }
-  .choice { background:#f8fafc; border:1px solid var(--border); color:var(--text); text-align:left; }
-  .choice.correct { background:#dcfce7; border-color:#86efac; }
-  .choice.wrong { background:#fee2e2; border-color:#fca5a5; }
-  .footer { text-align:center; color:var(--muted); font-size:12px; margin-top:14px; }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  .app{width:min(100%,560px);margin:auto;padding:max(16px,env(safe-area-inset-top)) 14px max(28px,env(safe-area-inset-bottom))}
+  .hero{background:linear-gradient(135deg,var(--gold),var(--gold2));border-radius:22px;padding:18px;margin-bottom:12px;border:1px solid #e8bd00}
+  h1{font-size:24px;margin:0 0 4px}.sub{font-size:13px;opacity:.75}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .stat{background:rgba(255,255,255,.78);border-radius:13px;padding:9px;text-align:center}.stat b{display:block;font-size:20px}.stat span{font-size:11px;color:#555}
+  .controls{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:12px}
+  .label{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:7px}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .seg button{padding:10px 6px;font-size:13px;background:#f3f4f6;color:#333;border:1px solid transparent}
+  .seg button.active{background:#fff7cc;border-color:#e2b900;color:#4b3b00}
+  button{appearance:none;border:none;border-radius:14px;padding:14px 12px;font-size:16px;font-weight:750;cursor:pointer}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 16px;box-shadow:0 6px 24px rgba(0,0,0,.05)}
+  .topline{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.badge{font-size:12px;font-weight:800;background:#fff4b8;border:1px solid #ebc328;padding:5px 8px;border-radius:999px}.count{font-size:12px;color:var(--muted)}
+  .word{font-size:38px;font-weight:850;text-align:center;margin:12px 0 18px;word-break:break-word}
+  .choices{display:grid;gap:10px}.choice{width:100%;background:#fafafa;color:#202020;border:1px solid #dedede;text-align:left;min-height:54px}.choice.correct{background:#dcfce7;border-color:#75c98f}.choice.wrong{background:#fee2e2;border-color:#ef8c8c}.choice:disabled{opacity:1}
+  .result{min-height:28px;margin-top:12px;text-align:center;font-weight:800}.result.ok{color:var(--ok)}.result.ng{color:var(--ng)}
+  .remember-row{display:flex;align-items:center;justify-content:center;gap:9px;margin:8px 0 4px}.remember-row input{width:22px;height:22px;accent-color:#caa600}.remember-row label{font-weight:750}
+  .next{width:100%;background:var(--gold);color:#161616;margin-top:10px;display:none}.next.show{display:block}
+  .empty{text-align:center;padding:36px 12px;color:var(--muted)}
+  .small{font-size:12px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.5}
 </style>
 </head>
 <body>
 <div class="app">
-  <h1>TOEIC 単語トレーニング</h1>
-  <div class="sub">スマホで1日10分。タップして意味を確認。</div>
-
-  <div class="stats">
-    <div class="stat"><b id="learned">0</b><span>覚えた</span></div>
-    <div class="stat"><b id="review">0</b><span>復習</span></div>
-    <div class="stat"><b id="accuracy">-</b><span>クイズ正答率</span></div>
+  <div class="hero">
+    <h1>TOEIC 単語トレーニング</h1>
+    <div class="sub">金フレ風：TOEIC頻出語を4択で反復</div>
+    <div class="stats">
+      <div class="stat"><b id="rememberedCount">0</b><span>覚えた</span></div>
+      <div class="stat"><b id="totalCount">0</b><span>全単語</span></div>
+      <div class="stat"><b id="accuracy">-</b><span>正答率</span></div>
+    </div>
   </div>
 
-  <section id="studyMode">
-    <div class="card" id="wordCard">
-      <div class="word" id="word"></div>
-      <div class="meaning" id="meaning"></div>
-      <div class="example" id="example"></div>
-      <div class="tap" id="tapHint">タップして意味を見る</div>
+  <div class="controls">
+    <div class="label">出題する単語</div>
+    <div class="seg" id="filterButtons">
+      <button data-filter="all" class="active">すべて</button>
+      <button data-filter="unchecked">未チェック</button>
+      <button data-filter="checked">チェック済み</button>
     </div>
-    <div class="actions">
-      <button class="again" id="againBtn">🔁 もう一度</button>
-      <button class="known" id="knownBtn">👍 覚えた</button>
-    </div>
-    <button class="primary" id="quizBtn">4択クイズをする</button>
-  </section>
+  </div>
 
-  <section id="quizMode" class="quiz">
-    <div class="card">
-      <div style="color:var(--muted);font-size:14px;margin-bottom:10px">この単語の意味は？</div>
-      <div class="word" id="quizWord"></div>
-      <div class="choices" id="choices"></div>
+  <div class="card" id="quizCard">
+    <div class="topline"><span class="badge" id="levelBadge"></span><span class="count" id="progress"></span></div>
+    <div class="word" id="word"></div>
+    <div class="choices" id="choices"></div>
+    <div class="result" id="result"></div>
+    <div class="remember-row">
+      <input type="checkbox" id="rememberCheck" />
+      <label for="rememberCheck">この単語は覚えた</label>
     </div>
-    <button class="secondary" id="backBtn">単語学習に戻る</button>
-  </section>
+    <button class="next" id="nextBtn">次の問題 →</button>
+  </div>
 
-  <div class="footer">学習記録はこのブラウザ内に保存されます。</div>
+  <div class="small">チェック状態・正答率はこのiPhoneのブラウザに保存されます。<br>※市販参考書の本文・単語リストを転載したものではありません。</div>
 </div>
 
 <script>
+// 市販参考書の内容を転載せず、一般的なTOEIC頻出語を使ったオリジナル問題です。
 const words = [
-  {w:'available', m:'利用できる・手に入る', e:'The meeting room is available this afternoon.'},
-  {w:'confirm', m:'確認する', e:'Please confirm your reservation by Friday.'},
-  {w:'purchase', m:'購入する・購入', e:'Customers can purchase tickets online.'},
-  {w:'require', m:'必要とする・要求する', e:'This position requires three years of experience.'},
-  {w:'provide', m:'提供する', e:'The hotel provides free Wi-Fi.'},
-  {w:'increase', m:'増える・増やす', e:'Sales increased by ten percent.'},
-  {w:'schedule', m:'予定・予定を組む', e:'The interview is scheduled for Monday.'},
-  {w:'employee', m:'従業員', e:'All employees must attend the training.'},
-  {w:'customer', m:'顧客', e:'Customer satisfaction is our priority.'},
-  {w:'department', m:'部署・部門', e:'Please contact the sales department.'},
-  {w:'equipment', m:'設備・機器', e:'The new equipment arrived yesterday.'},
-  {w:'responsible', m:'責任がある', e:'She is responsible for the project.'},
-  {w:'opportunity', m:'機会', e:'This is a great opportunity to learn.'},
-  {w:'delivery', m:'配達・配送', e:'Free delivery is available this week.'},
-  {w:'approximately', m:'およそ', e:'The trip takes approximately two hours.'},
-  {w:'improve', m:'改善する', e:'We need to improve customer service.'},
-  {w:'annual', m:'年1回の・年間の', e:'The annual meeting will be held in May.'},
-  {w:'delay', m:'遅らせる・遅延', e:'Bad weather delayed the flight.'},
-  {w:'apply', m:'申し込む・適用する', e:'You can apply for the job online.'},
-  {w:'efficient', m:'効率的な', e:'The new system is more efficient.'}
+  {w:'available',m:'利用できる／空いている',level:'600'},
+  {w:'confirm',m:'確認する',level:'600'},
+  {w:'purchase',m:'購入する／購入',level:'600'},
+  {w:'require',m:'必要とする／要求する',level:'600'},
+  {w:'provide',m:'提供する',level:'600'},
+  {w:'increase',m:'増える／増やす',level:'600'},
+  {w:'schedule',m:'予定／予定を組む',level:'600'},
+  {w:'employee',m:'従業員',level:'600'},
+  {w:'customer',m:'顧客',level:'600'},
+  {w:'department',m:'部署／部門',level:'600'},
+  {w:'equipment',m:'設備／機器',level:'730'},
+  {w:'responsible',m:'責任がある',level:'730'},
+  {w:'opportunity',m:'機会',level:'730'},
+  {w:'delivery',m:'配達／配送',level:'730'},
+  {w:'approximately',m:'およそ',level:'730'},
+  {w:'improve',m:'改善する',level:'730'},
+  {w:'annual',m:'年1回の／年間の',level:'730'},
+  {w:'delay',m:'遅らせる／遅延',level:'730'},
+  {w:'apply',m:'申し込む／適用する',level:'730'},
+  {w:'efficient',m:'効率的な',level:'730'},
+  {w:'accommodate',m:'収容する／対応する',level:'860'},
+  {w:'eligible',m:'資格がある',level:'860'},
+  {w:'implement',m:'実施する／導入する',level:'860'},
+  {w:'mandatory',m:'義務的な／必須の',level:'860'},
+  {w:'reimburse',m:'払い戻す／返済する',level:'860'},
+  {w:'substantial',m:'かなりの／相当な',level:'860'},
+  {w:'prospective',m:'見込みのある／将来の',level:'860'},
+  {w:'subsequent',m:'その後の',level:'860'},
+  {w:'unanimous',m:'全員一致の',level:'990'},
+  {w:'scrutinize',m:'綿密に調べる',level:'990'}
 ];
 
-let index = Number(localStorage.getItem('vocabIndex') || 0) % words.length;
-let learned = Number(localStorage.getItem('learned') || 0);
-let review = Number(localStorage.getItem('review') || 0);
-let correct = Number(localStorage.getItem('correct') || 0);
-let total = Number(localStorage.getItem('total') || 0);
-let revealed = false;
+const state = {
+  remembered: JSON.parse(localStorage.getItem('toeicRemembered') || '{}'),
+  correct: Number(localStorage.getItem('toeicCorrect') || 0),
+  total: Number(localStorage.getItem('toeicTotal') || 0),
+  filter: localStorage.getItem('toeicFilter') || 'all',
+  current: null,
+  answered: false,
+  pool: []
+};
 
 const $ = s => document.querySelector(s);
 function save(){
-  localStorage.setItem('vocabIndex', index);
-  localStorage.setItem('learned', learned);
-  localStorage.setItem('review', review);
-  localStorage.setItem('correct', correct);
-  localStorage.setItem('total', total);
+  localStorage.setItem('toeicRemembered',JSON.stringify(state.remembered));
+  localStorage.setItem('toeicCorrect',state.correct);
+  localStorage.setItem('toeicTotal',state.total);
+  localStorage.setItem('toeicFilter',state.filter);
 }
-function stats(){
-  $('#learned').textContent = learned;
-  $('#review').textContent = review;
-  $('#accuracy').textContent = total ? Math.round(correct/total*100)+'%' : '-';
+function shuffle(a){
+  const b=[...a];
+  for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}
+  return b;
 }
-function renderWord(){
-  const x = words[index];
-  $('#word').textContent = x.w;
-  $('#meaning').textContent = x.m;
-  $('#example').textContent = x.e;
-  $('#meaning').style.display = 'none';
-  $('#example').style.display = 'none';
-  $('#tapHint').style.display = 'block';
-  revealed = false;
-  stats();
+function getPool(){
+  if(state.filter==='checked') return words.filter(x=>state.remembered[x.w]);
+  if(state.filter==='unchecked') return words.filter(x=>!state.remembered[x.w]);
+  return [...words];
 }
-function reveal(){
-  revealed = true;
-  $('#meaning').style.display = 'block';
-  $('#example').style.display = 'block';
-  $('#tapHint').style.display = 'none';
+function updateStats(){
+  $('#rememberedCount').textContent=words.filter(x=>state.remembered[x.w]).length;
+  $('#totalCount').textContent=words.length;
+  $('#accuracy').textContent=state.total?Math.round(state.correct/state.total*100)+'%':'-';
 }
-function next(){ index = (index + 1) % words.length; save(); renderWord(); }
-$('#wordCard').onclick = reveal;
-$('#knownBtn').onclick = () => { learned++; next(); };
-$('#againBtn').onclick = () => { review++; next(); };
-
-function shuffle(a){ return [...a].sort(()=>Math.random()-.5); }
-function startQuiz(){
-  $('#studyMode').style.display='none';
-  $('#quizMode').style.display='block';
-  makeQuestion();
+function renderFilter(){
+  document.querySelectorAll('#filterButtons button').forEach(b=>b.classList.toggle('active',b.dataset.filter===state.filter));
 }
-function makeQuestion(){
-  const q = words[Math.floor(Math.random()*words.length)];
-  $('#quizWord').textContent=q.w;
-  const wrong = shuffle(words.filter(x=>x.w!==q.w)).slice(0,3).map(x=>x.m);
-  const opts = shuffle([q.m, ...wrong]);
-  const box = $('#choices'); box.innerHTML='';
+function newQuestion(){
+  state.pool=getPool();
+  const card=$('#quizCard');
+  if(!state.pool.length){
+    card.innerHTML='<div class="empty"><b>この条件の単語はありません 🎉</b><br><br>上の「出題する単語」を切り替えてください。</div>';
+    return;
+  }
+  if(!$('#word')) location.reload();
+  state.answered=false;
+  $('#result').textContent=''; $('#result').className='result';
+  $('#nextBtn').classList.remove('show');
+  const candidates=state.pool.length>1 && state.current ? state.pool.filter(x=>x.w!==state.current.w) : state.pool;
+  state.current=candidates[Math.floor(Math.random()*candidates.length)] || state.pool[0];
+  const q=state.current;
+  $('#word').textContent=q.w;
+  $('#levelBadge').textContent='目安 '+q.level+'点';
+  $('#progress').textContent=state.pool.length+'語から出題';
+  $('#rememberCheck').checked=!!state.remembered[q.w];
+  const wrong=shuffle(words.filter(x=>x.w!==q.w)).slice(0,3).map(x=>x.m);
+  const opts=shuffle([q.m,...wrong]);
+  const box=$('#choices'); box.innerHTML='';
   opts.forEach(m=>{
     const b=document.createElement('button'); b.className='choice'; b.textContent=m;
-    b.onclick=()=>{
-      [...box.children].forEach(x=>x.disabled=true);
-      total++;
-      if(m===q.m){ correct++; b.classList.add('correct'); }
-      else {
-        b.classList.add('wrong');
-        [...box.children].find(x=>x.textContent===q.m)?.classList.add('correct');
-      }
-      save(); stats();
-      setTimeout(makeQuestion, 850);
-    };
-    box.appendChild(b);
+    b.onclick=()=>answer(b,m,q.m); box.appendChild(b);
   });
 }
-$('#quizBtn').onclick=startQuiz;
-$('#backBtn').onclick=()=>{ $('#quizMode').style.display='none'; $('#studyMode').style.display='block'; renderWord(); };
-
-renderWord();
+function answer(btn,selected,correctMeaning){
+  if(state.answered)return;
+  state.answered=true; state.total++;
+  const buttons=[...$('#choices').children];
+  buttons.forEach(b=>b.disabled=true);
+  if(selected===correctMeaning){
+    state.correct++; btn.classList.add('correct');
+    $('#result').textContent='正解！'; $('#result').classList.add('ok');
+  }else{
+    btn.classList.add('wrong');
+    buttons.find(b=>b.textContent===correctMeaning)?.classList.add('correct');
+    $('#result').textContent='不正解。正解を緑で表示しました'; $('#result').classList.add('ng');
+  }
+  $('#nextBtn').classList.add('show');
+  save(); updateStats();
+}
+$('#rememberCheck').addEventListener('change',e=>{
+  if(!state.current)return;
+  if(e.target.checked) state.remembered[state.current.w]=true;
+  else delete state.remembered[state.current.w];
+  save(); updateStats();
+});
+$('#nextBtn').onclick=newQuestion;
+document.querySelectorAll('#filterButtons button').forEach(b=>b.onclick=()=>{
+  state.filter=b.dataset.filter; save(); renderFilter(); newQuestion();
+});
+renderFilter(); updateStats(); newQuestion();
 </script>
 </body>
 </html>
